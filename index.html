@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Una carta escrita con el corazón">
+    <title>Una carta escrita con el corazón</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+  </head>
+  <body>
+    <main id="app">
+      <section class="scene" aria-label="Escena del sobre medieval">
+        <div class="scene__dust" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="scene__atmosphere" aria-hidden="true"></div>
+
+        <h1 class="scene__title" aria-label="Una carta escrita por el corazón">
+          Una carta escrita por el
+          <span class="scene__title-ending">corazón<svg class="scene__title-heart" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="title-heart-wax" cx=".28" cy=".18" r=".92">
+                <stop offset="0" stop-color="#ef6c6d" />
+                <stop offset=".26" stop-color="#c8374b" />
+                <stop offset=".64" stop-color="#8f1931" />
+                <stop offset="1" stop-color="#4d0b1d" />
+              </radialGradient>
+              <linearGradient id="title-heart-bevel" x1=".12" y1=".02" x2=".88" y2=".98">
+                <stop offset="0" stop-color="#ffd0b5" stop-opacity=".9" />
+                <stop offset=".32" stop-color="#e86468" stop-opacity=".65" />
+                <stop offset=".7" stop-color="#561020" stop-opacity=".35" />
+                <stop offset="1" stop-color="#f38a7d" stop-opacity=".76" />
+              </linearGradient>
+              <path id="title-heart-shape" d="M32 55 C25 48 7 34 7 20 C7 11 13 6 22 6 C27 6 31 9 32 15 C34 9 38 6 43 6 C52 6 57 11 57 20 C57 34 39 48 32 55 Z" />
+              <linearGradient id="title-heart-edge" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#bd384c" />
+                <stop offset=".42" stop-color="#721327" />
+                <stop offset="1" stop-color="#350716" />
+              </linearGradient>
+              <path id="title-heart-fracture-path" pathLength="100" d="M32 13 L29 19 L33 24 L29 29 L34 34 L30 40 L32 48 M29 19 L24 16 L22 11 M33 24 L39 21 L43 16 M29 29 L23 30 L19 35 M34 34 L40 38 L44 44" />
+              <clipPath id="title-heart-left"><rect x="0" y="0" width="31.5" height="60" /></clipPath>
+              <clipPath id="title-heart-right"><rect x="32.5" y="0" width="31.5" height="60" /></clipPath>
+            </defs>
+            <use href="#title-heart-shape" class="scene__title-heart-shadow" transform="translate(0 2)" />
+            <use href="#title-heart-shape" class="scene__title-heart-body" />
+            <path class="scene__title-heart-bevel" d="M32 50 C25 43 11 32 11 20 C11 14 15 10 22 10 C27 10 30 13 32 19 C34 13 38 10 43 10 C49 10 53 14 53 20 C53 32 39 43 32 50 Z" />
+            <path class="scene__title-heart-gloss" d="M14 18 C15 13 18 10.5 22 10.5 M18 24 Q18.5 21.5 20 20" />
+            <g class="scene__title-heart-halves">
+              <g class="scene__title-heart-half scene__title-heart-half--left" clip-path="url(#title-heart-left)">
+                <use href="#title-heart-shape" class="scene__title-heart-half-depth" transform="translate(0 2)" />
+                <use href="#title-heart-shape" class="scene__title-heart-half-face" />
+                <path class="scene__title-heart-half-highlight" d="M32 50 C25 43 11 32 11 20 C11 14 15 10 22 10 C27 10 30 13 32 19" />
+              </g>
+              <g class="scene__title-heart-half scene__title-heart-half--right" clip-path="url(#title-heart-right)">
+                <use href="#title-heart-shape" class="scene__title-heart-half-depth" transform="translate(0 2)" />
+                <use href="#title-heart-shape" class="scene__title-heart-half-face" />
+                <path class="scene__title-heart-half-highlight" d="M32 50 C39 43 53 32 53 20 C53 14 49 10 43 10 C38 10 34 13 32 19" />
+              </g>
+            </g>
+            <use href="#title-heart-fracture-path" class="scene__title-heart-fracture-shadow" />
+            <use href="#title-heart-fracture-path" class="scene__title-heart-fracture" />
+            <g class="scene__title-heart-shards">
+              <path d="M29 19 L25 16 L28 24 Z" />
+              <path d="M35 28 L40 25 L36 33 Z" />
+              <path d="M29 37 L25 40 L31 42 Z" />
+              <path d="M36 43 L41 46 L34 47 Z" />
+              <path d="M22 16 L18 12 L21 20 Z" />
+              <path d="M42 37 L47 35 L44 43 Z" />
+            </g>
+            <path class="scene__title-heart-shine" d="M22 14 C26 12.5 29 15 30 18" />
+          </svg>
+          </span>
+        </h1>
+
+        <div class="envelope" role="group" aria-label="Sobre medieval de pergamino">
+          <svg class="envelope__paper" viewBox="0 0 620 430" aria-hidden="true">
+            <defs>
+              <linearGradient id="parchment" x1="0" y1="0" x2="0.85" y2="1">
+                <stop offset="0" stop-color="#fffefa" />
+                <stop offset=".28" stop-color="#faf9f4" />
+                <stop offset=".7" stop-color="#f3f2ec" />
+                <stop offset="1" stop-color="#e9e8e1" />
+              </linearGradient>
+              <linearGradient id="flap" x1=".2" y1="0" x2=".85" y2="1">
+                <stop offset="0" stop-color="#fffefa" stop-opacity=".48" />
+                <stop offset=".48" stop-color="#f7f6f0" stop-opacity=".34" />
+                <stop offset="1" stop-color="#e6e5de" stop-opacity=".22" />
+              </linearGradient>
+              <linearGradient id="side-fold" x1="0" y1=".1" x2="1" y2=".9">
+                <stop offset="0" stop-color="#d8d8d1" stop-opacity=".14" />
+                <stop offset=".5" stop-color="#fffefa" stop-opacity=".14" />
+                <stop offset="1" stop-color="#c9c9c2" stop-opacity=".16" />
+              </linearGradient>
+              <linearGradient id="lower-fold" x1=".5" y1="0" x2=".48" y2="1">
+                <stop offset="0" stop-color="#fffefa" stop-opacity=".18" />
+                <stop offset=".68" stop-color="#e9e8e1" stop-opacity=".16" />
+                <stop offset="1" stop-color="#c8c8c1" stop-opacity=".18" />
+              </linearGradient>
+              <linearGradient id="parchment-interior" x1=".2" y1="0" x2=".8" y2="1">
+                <stop offset="0" stop-color="#e1d6c2" />
+                <stop offset=".48" stop-color="#d8cbb2" />
+                <stop offset="1" stop-color="#cabd9f" />
+              </linearGradient>
+              <radialGradient id="paper-light" cx=".28" cy=".12" r=".92">
+                <stop offset="0" stop-color="#fffefa" stop-opacity=".32" />
+                <stop offset=".55" stop-color="#f5f4ee" stop-opacity=".08" />
+                <stop offset="1" stop-color="#d8d9d4" stop-opacity=".08" />
+              </radialGradient>
+              <filter id="paper-shadow" x="-.15" y="-.2" width="1.3" height="1.5" color-interpolation-filters="sRGB">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur" />
+                <feOffset dy="9" result="offset" />
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope=".4" />
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <path id="envelope-contour" d="
+                M62 50
+                C82 47 103 51 124 49
+                L187 48
+                C203 47 219 51 236 49
+                L306 48
+                C324 47 342 50 360 49
+                L430 48
+                C465 47 501 51 535 49
+                Q568 48 570 67
+                L571 111
+                C570 120 573 128 571 137
+                L572 207
+                C570 216 573 224 571 233
+                L572 316
+                Q573 335 570 353
+                Q569 373 548 375
+                L490 376
+                C481 375 473 379 464 377
+                L382 379
+                C372 377 364 381 354 379
+                L273 380
+                C264 378 254 382 245 380
+                L158 379
+                C150 377 142 381 132 379
+                L76 377
+                Q53 377 52 357
+                L51 306
+                C53 298 50 289 52 281
+                L51 202
+                C53 193 50 185 52 176
+                L51 105
+                C51 95 49 84 51 73
+                Q52 55 62 50 Z" />
+              <clipPath id="paper-edge">
+                <use href="#envelope-contour" />
+              </clipPath>
+            </defs>
+
+            <use
+              href="#envelope-contour"
+              class="envelope__silhouette"
+              fill="url(#parchment)"
+              filter="url(#paper-shadow)"
+            />
+            <g clip-path="url(#paper-edge)">
+              <path class="envelope__light" d="M50 42 H575 V390 H50 Z" fill="url(#paper-light)" />
+              <image class="envelope__texture envelope__texture--exterior" href="assets/textures/ivory-parchment.jpg" x="48" y="40" width="528" height="355" preserveAspectRatio="xMidYMid slice" />
+              <rect class="envelope__exterior-tint" x="48" y="40" width="528" height="355" />
+              <rect class="envelope__fiber-overlay" x="48" y="40" width="528" height="355" />
+
+              <path class="envelope__fold envelope__fold--flap" d="M53 51 L310 249 L569 51 Z" fill="url(#flap)" />
+              <path class="envelope__crease-shadow" d="M55 54 L310 250 L567 54" />
+              <path class="envelope__crease" d="M56 51 L310 244 L566 51" />
+            </g>
+            <g class="envelope__interior" aria-hidden="true">
+              <g clip-path="url(#paper-edge)">
+                <rect x="48" y="40" width="528" height="355" fill="url(#parchment-interior)" />
+                <image
+                  class="envelope__interior-texture"
+                  href="assets/textures/aged-envelope-interior.jpg"
+                  x="48"
+                  y="40"
+                  width="528"
+                  height="355"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+                <path class="envelope__interior-stain" d="M66 79 Q121 45 172 81 Q204 106 170 142 Q131 174 82 143 Q50 120 66 79 Z M433 267 Q490 234 545 278 Q566 315 522 345 Q477 365 435 330 Q414 301 433 267 Z" />
+                <path class="envelope__interior-fold" d="M54 52 C148 119 231 181 310 245 C391 181 480 116 568 52 M54 378 C146 319 228 269 310 229 C395 271 481 325 568 377" />
+              </g>
+            </g>
+            <use href="#envelope-contour" class="envelope__outline" />
+          </svg>
+
+          <div class="envelope__letter" aria-hidden="true">
+            <div class="envelope__letter-content" role="region" tabindex="0" aria-label="Texto completo de la carta">
+              <p class="letter-copy__opening"><strong>Amada mía... esta carta no la escribo yo sino mi corazón.</strong></p>
+              <p>Realmente no sé cómo comenzar, pero espero que cada palabra escrita pueda expresar mis más sinceros sentimientos...</p>
+              <p>Daniela, Fernanda, Fresa, Fresita, Corazón, Amor mío, me dirijo a cada una de ellas; sé que el año está a punto de terminar y quiero despedir al mismo con esta carta, primero agradeciendo al destino por habernos juntado en este juego tan confuso, doloroso y divertido llamado vida, quiero que sepas que eres la chica de mis sueños por la cual yo daría todo e incluso a hacer algo que nunca pensé hacer y es abrir mi corazón, y la sensación de hacerlo es muy extraña cosa que ningún verso podría explicarlo.</p>
+              <p>Te acuerdas que una vez te dije que no sabía lo que hacía que tú me gustaras? pues creo que tengo las palaras correctas para poder solventar esa pregunta, Tu <strong>"Daniela Fernanda Marín Armijos"</strong> Me gusta tu personalidad envidiable, tu sonrisa encantadora, Tu risa contagiosa, Tu mentalidad cuestionable, Tu forma de ver las cosas las cuales yo nunca creo llegar a verlas de tal manera, La forma en cómo te enojas ,me gustan los defectos que dices tener y las virtudes que no logras ver, la verdad son tantas cosas que no podrían caber en esta simple carta, pero cada una de esas razones son por las cuales me gustas de una manera en la cual nunca pensé ver a alguien en esta vida.</p>
+              <p>Si podría resumir esta carta en una sola frase sería <strong>"El amor siempre duele un poco, porque importa”</strong>  pues quiero expresarte sinceramente que estoy sintiendo que te estoy perdiendo y que cada día que pasa nos alejamos más uno del otro y se nota que ya nada es como antes, los mensajes que tenían respuesta en cuestión de minutos ahora están abandonados esperando que los tomen en cuenta, los días en los cuales pasábamos jugando para hablar y pasar el rato ahora solo son puros recuerdos, los días en el bar en los cuales teníamos tiempo para poder conversar ahora solo son rincones en los cuales pasamos distantes sin poder decir ni una sola palabra.</p>
+              <p>Me siento extraño con lo que esta pasando porque en lo mas profundo de mi ser realmente muero de amor pero siento que estoy recibiendo desinterés y espero que solo sea una tonta idea que ronda por mi cabeza, realmente sobre pienso mucho las cosas y a  veces estoy confundido porque no sé si ese día cuando me dijiste <strong>“Tu también me gustas”</strong> me respondiste solo por compromiso o en realidad fue sincero o en el día en el cual buscaba protegerte pero solo te fijaste en el parte más débil que pude mostrar y no te fijaste en el verdadero propósito de mi actuar, ese día destrozaste mi corazón y jugaste con cada pedazo de mi ser como si no valiera nada, lo que me deja decepcionado y con muchas preguntas que tal vez nunca tengan respuesta…</p>
+              <p>Hay días en los cuales quiero expresar todo mi amor hacia ti pero me niegas el más mínimo afecto que te puedo entregar, lo que me hace pensar si realmente estoy haciendo las cosas bien o simplemente no quieres que este cerca de ti, lo cual me frustra mucho y me deja en que pensar, cada día se vuelve más pesado para mí alimentado por varios factores y he decidido desahogarme por medio de esta carta todo lo que siento.</p>
+              <p>Esto parece una pesadilla de la cual quiero despertar, quiero que todo vuelva a la normalidad pero antes, no quiero que sientas que estas palabras buscan comprometerte o hacerte sentir culpable. Simplemente quiero saber si realmente existe en ti ese deseo de conocerme, de acercarte a mí y de descubrir qué podría llegar a ser esto que estamos comenzando. Si tus sentimientos han cambiado, si tienes dudas o si simplemente no ves en mí a alguien con quien quisieras construir algo, quiero que tengas la libertad de decírmelo. Prefiero una verdad que pueda dolerme antes que una ilusión que termine haciéndome daño. Yo quiero conocerte, compartir momentos contigo y descubrir hasta dónde podemos llegar, pero no quiero ser el único que imagine un futuro que todavía no sabemos si podremos construir. Porque, después de todo lo que he escrito y de todo lo que mi corazón ha querido expresar, solo me queda una pregunta…</p>
+              <button class="letter__continue" type="button" aria-label="Continuar" disabled>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="envelope__flap-shadow" aria-hidden="true"></div>
+          <div class="envelope__flap" aria-hidden="true">
+            <div class="envelope__flap-face envelope__flap-face--front">
+              <svg viewBox="0 0 516 199" preserveAspectRatio="none">
+                <defs>
+                  <clipPath id="flap-front-clip"><path d="M0 0 H516 L258 198 Z" /></clipPath>
+                  <linearGradient id="flap-front-light" x1=".2" y1="0" x2=".8" y2="1">
+                    <stop offset="0" stop-color="#fffefa" stop-opacity=".34" />
+                    <stop offset="1" stop-color="#d9dad4" stop-opacity=".14" />
+                  </linearGradient>
+                </defs>
+                <image href="assets/textures/ivory-parchment.jpg" x="0" y="0" width="516" height="199" preserveAspectRatio="xMidYMid slice" clip-path="url(#flap-front-clip)" />
+                <path d="M0 0 H516 L258 198 Z" fill="url(#flap-front-light)" />
+                <path d="M1 2 L258 197 L515 2" fill="none" stroke="#a5a69f" stroke-opacity=".32" stroke-width="2" />
+                <path d="M2 0 H514" fill="none" stroke="#fffefa" stroke-opacity=".78" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="envelope__flap-face envelope__flap-face--back">
+              <svg viewBox="0 0 516 199" preserveAspectRatio="none">
+                <defs>
+                  <clipPath id="flap-back-clip"><path d="M0 0 H516 L258 198 Z" /></clipPath>
+                  <linearGradient id="flap-back-tone" x1=".15" y1="0" x2=".85" y2="1">
+                    <stop offset="0" stop-color="#f2f1eb" />
+                    <stop offset=".6" stop-color="#e9e8e1" />
+                    <stop offset="1" stop-color="#deddd5" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 H516 L258 198 Z" fill="url(#flap-back-tone)" />
+                <image href="assets/textures/ivory-parchment.jpg" x="0" y="0" width="516" height="199" preserveAspectRatio="xMidYMid slice" clip-path="url(#flap-back-clip)" />
+                <path d="M1 2 L258 197 L515 2" fill="none" stroke="#a4a59e" stroke-opacity=".38" stroke-width="2" />
+              </svg>
+            </div>
+          </div>
+
+          <button class="wax-seal" type="button" aria-label="Presiona el sello de cera" aria-describedby="seal-prompt" data-strikes="0">
+            <svg class="wax-seal__art" viewBox="0 0 144 144" aria-hidden="true">
+            <defs>
+              <radialGradient id="wax" cx=".3" cy=".18" r=".9">
+                <stop offset="0" stop-color="#f04b51" />
+                <stop offset=".38" stop-color="#c8243a" />
+                <stop offset=".78" stop-color="#7c1428" />
+                <stop offset="1" stop-color="#390b1a" />
+              </radialGradient>
+              <radialGradient id="wax-well" cx=".33" cy=".25" r=".82">
+                <stop offset="0" stop-color="#c72d40" />
+                <stop offset=".62" stop-color="#941a30" />
+                <stop offset="1" stop-color="#5a1022" />
+              </linearGradient>
+              <linearGradient id="wax-rim" x1=".12" y1=".05" x2=".86" y2=".96">
+                <stop offset="0" stop-color="#ffaaa0" stop-opacity=".94" />
+                <stop offset=".18" stop-color="#eb6267" stop-opacity=".82" />
+                <stop offset=".42" stop-color="#9f1c33" stop-opacity=".2" />
+                <stop offset=".74" stop-color="#430c1d" stop-opacity=".86" />
+                <stop offset="1" stop-color="#ff8b82" stop-opacity=".84" />
+              </linearGradient>
+              <radialGradient id="heart-cut" cx=".32" cy=".2" r=".92">
+                <stop offset="0" stop-color="#f36569" />
+                <stop offset=".28" stop-color="#d43a4b" />
+                <stop offset=".62" stop-color="#a21d36" />
+                <stop offset=".86" stop-color="#80142d" />
+                <stop offset="1" stop-color="#5a1024" />
+              </radialGradient>
+              <linearGradient id="heart-bevel" x1=".2" y1=".08" x2=".77" y2=".92">
+                <stop offset="0" stop-color="#f09a87" stop-opacity=".92" />
+                <stop offset=".25" stop-color="#a94b51" stop-opacity=".7" />
+                <stop offset=".55" stop-color="#4a101d" stop-opacity=".12" />
+                <stop offset=".84" stop-color="#210710" stop-opacity=".8" />
+                <stop offset="1" stop-color="#c26765" stop-opacity=".62" />
+              </linearGradient>
+              <filter id="wax-shadow" x="-.32" y="-.32" width="1.64" height="1.72" color-interpolation-filters="sRGB">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="3.1" result="blur" />
+                <feOffset in="blur" dy="4" dx="1" result="offset-blur" />
+                <feFlood flood-color="#16090a" flood-opacity=".74" result="shadow-color" />
+                <feComposite in="shadow-color" in2="offset-blur" operator="in" result="shadow" />
+                <feMerge result="raised-wax">
+                  <feMergeNode in="shadow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+                <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="2" seed="31" result="wax-grain" />
+                <feColorMatrix in="wax-grain" type="saturate" values="0" result="wax-mono" />
+                <feComponentTransfer in="wax-mono" result="wax-grain-soft">
+                  <feFuncA type="table" tableValues="0 .13" />
+                </feComponentTransfer>
+                <feComposite in="wax-grain-soft" in2="raised-wax" operator="in" result="wax-texture" />
+                <feBlend in="raised-wax" in2="wax-texture" mode="soft-light" />
+              </filter>
+              <filter id="heart-depth" x="-.22" y="-.2" width="1.44" height="1.5">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="heart-blur" />
+                <feOffset in="heart-blur" dy="1.7" dx=".4" result="heart-offset" />
+                <feFlood flood-color="#1b060d" flood-opacity=".82" result="heart-shadow-color" />
+                <feComposite in="heart-shadow-color" in2="heart-offset" operator="in" result="heart-shadow" />
+                <feMerge>
+                  <feMergeNode in="heart-shadow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <path id="wax-contour" d="M72 8 C80 7 87 11 95 13 C104 14 111 19 115 26 C123 31 127 39 126 47 C131 55 131 64 128 72 C131 81 129 90 123 96 C121 105 115 111 106 114 C101 122 93 126 84 124 C77 130 68 131 61 127 C52 130 44 126 40 119 C31 117 25 111 25 102 C17 97 14 89 17 81 C11 73 12 64 17 57 C14 48 17 40 24 36 C24 27 30 21 39 20 C44 13 52 11 60 14 C64 10 68 8 72 8 Z" />
+              <path id="heart-contour" d="M72 111 C66 105 39 85 34 66 C30 50 37 39 50 38 C60 37 68 44 72 51 C77 43 86 37 96 39 C109 42 115 54 109 69 C103 86 80 105 72 111 Z" />
+              <clipPath id="seal-heart-left"><rect x="0" y="0" width="71" height="144" /></clipPath>
+              <clipPath id="seal-heart-right"><rect x="73" y="0" width="71" height="144" /></clipPath>
+            </defs>
+            <use href="#wax-contour" class="wax-seal__body" fill="url(#wax)" filter="url(#wax-shadow)" />
+            <use href="#wax-contour" class="wax-seal__raised-rim" transform="translate(0 1)" />
+            <circle class="wax-seal__outer-ring" cx="72" cy="70" r="55" />
+            <circle class="wax-seal__bead-chain" cx="72" cy="70" r="50" />
+            <circle class="wax-seal__inner-ring" cx="72" cy="70" r="45" />
+            <path class="wax-seal__rim-glint" d="M32 37 C39 23 53 18 66 18 M25 48 C23 52 23 56 24 60 M116 40 C120 45 121 50 120 55" />
+            <path class="wax-seal__well" d="M72 20 C84 20 96 24 103 32 C112 40 116 52 115 66 C114 83 104 99 91 109 C84 115 77 120 71 120 C63 120 53 114 45 107 C32 96 24 82 24 66 C23 52 29 38 39 29 C48 22 59 20 72 20 Z" />
+            <path class="wax-seal__well-rim" d="M72 23 C85 23 96 28 103 36 C111 45 113 56 112 67 C111 83 101 97 89 106 C81 112 76 115 71 115 C65 115 56 109 48 102 C37 92 28 79 28 66 C27 54 32 42 41 34 C49 27 59 23 72 23 Z" />
+            <path class="wax-seal__heart-shadow" d="M72 112 C64 104 40 85 35 67 C30 51 38 41 51 41 C60 41 68 47 72 54 C77 46 85 41 94 42 C107 43 113 55 107 70 C101 87 80 105 72 112 Z" />
+            <use href="#heart-contour" class="wax-seal__heart" filter="url(#heart-depth)" />
+            <path class="wax-seal__heart-bevel" d="M72 106 C64 99 41 81 38 65 C35 53 40 46 51 45 C59 45 66 51 71 59 C73 63 75 63 77 59 C82 51 88 46 95 47 C104 48 108 57 104 69 C99 84 78 101 72 106 Z" />
+            <g class="wax-seal__heart-halves">
+              <use href="#heart-contour" class="wax-seal__heart-half wax-seal__heart-half--left" clip-path="url(#seal-heart-left)" />
+              <use href="#heart-contour" class="wax-seal__heart-half wax-seal__heart-half--right" clip-path="url(#seal-heart-right)" />
+            </g>
+            <g class="wax-seal__cracks wax-seal__cracks--first">
+              <path d="M72 47 L68 57 L74 63 L69 70 L74 77 L70 86" />
+              <path class="wax-seal__crack-glint" d="M72 47 L68 57 L74 63 L69 70 L74 77 L70 86" />
+            </g>
+            <g class="wax-seal__cracks wax-seal__cracks--second">
+              <path d="M68 57 L57 51 L52 42 M74 63 L87 57 L94 47 M69 70 L55 76 L45 87 M74 77 L87 85 L94 97 M57 51 L52 42 M87 85 L95 98 M68 57 L63 43" />
+              <path class="wax-seal__crack-glint" d="M68 57 L57 51 L52 42 M74 63 L87 57 L94 47 M69 70 L55 76 L45 87 M74 77 L87 85 L94 97 M63 43 L68 57 L74 63 L69 70 L74 77 L70 86" />
+            </g>
+            <g class="wax-seal__shards" aria-hidden="true">
+              <path d="M28 52 L19 44 L24 62 Z" />
+              <path d="M117 48 L126 43 L121 61 Z" />
+              <path d="M35 104 L26 111 L44 115 Z" />
+              <path d="M108 106 L117 115 L102 118 Z" />
+              <path d="M72 12 L67 3 L78 9 Z" />
+            </g>
+            <path class="wax-seal__surface-gloss" d="M36 36 C44 27 54 24 63 24 M29 49 Q27 54 28 59" />
+            <path class="wax-seal__surface-shadow" d="M101 103 Q91 113 81 116 M112 86 Q110 92 106 97" />
+            </svg>
+          </button>
+        </div>
+        <p id="seal-prompt" class="scene__prompt">Presiona el sello rojo</p>
+        <button class="scene__close" type="button" aria-label="Cerrar experiencia" hidden>
+          <span class="scene__close-icon" aria-hidden="true">✕</span>
+        </button>
+        <span class="visually-hidden" id="close-status" aria-live="polite"></span>
+        <details class="scene__music-control">
+          <summary class="scene__music-summary" aria-label="Abrir el control de volumen de la música" title="Volumen de la música">
+            <span class="scene__music-icon" aria-hidden="true">♫</span>
+          </summary>
+          <div class="scene__music-panel" id="scene-music-panel" role="group" aria-label="Volumen de la música">
+            <label class="visually-hidden" for="scene-music-volume">Volumen de la música</label>
+            <input class="scene__music-volume" id="scene-music-volume" type="range" min="0" max="1" step=".01" value=".2">
+          </div>
+        </details>
+        <span class="visually-hidden" id="music-status" aria-live="polite"></span>
+      </section>
+    </main>
+  </body>
+</html>
