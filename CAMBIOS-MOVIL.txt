@@ -1,0 +1,15 @@
+CAMBIOS REALIZADOS - VERSION MOVIL
+
+- Ajuste mobile-first de márgenes, tipografía, dimensiones y áreas seguras.
+- Pergamino aislado del contenedor de escena para evitar recortes y desalineación en móviles.
+- Centrado del pergamino considerando el desplazamiento del viewport visual.
+- Reducción de la duración de apertura, salida y asentamiento de la hoja.
+- Transición de centrado más corta.
+- Ajuste de la combustión para reducir bordes excesivamente angulosos y limitar el trazo al área del papel.
+- Lienzos de partículas y combustión añadidos al body para evitar recortes por overflow del contenedor.
+- Conservados texto, música, sonidos, fuentes y texturas originales.
+
+VALIDACION:
+- JavaScript: comprobación sintáctica con Node.js --check (sin errores).
+- Referencias locales de CSS/JS y recursos principales: verificadas.
+- No se ha realizado una prueba física en un teléfono ni se afirma una medición real de FPS.

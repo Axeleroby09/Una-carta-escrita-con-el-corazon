@@ -49,6 +49,41 @@ let musicStarted = false;
 scene.dataset.sequenceState = state;
 musicStatus.textContent = "La música se está preparando para la apertura.";
 
+function getViewportMetrics() {
+  const viewport = window.visualViewport;
+  return {
+    width: Math.round(viewport?.width || document.documentElement.clientWidth || window.innerWidth),
+    height: Math.round(viewport?.height || window.innerHeight),
+    offsetLeft: Math.round(viewport?.offsetLeft || 0),
+    offsetTop: Math.round(viewport?.offsetTop || 0),
+  };
+}
+
+function getSafeAreaInset(edge) {
+  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--safe-area-${edge}`)) || 0;
+}
+
+function fitIsolatedLetter() {
+  if (!letter.isConnected || !letter.classList.contains("is-isolated")) {
+    return;
+  }
+
+  const { width, height, offsetLeft, offsetTop } = getViewportMetrics();
+  const safeTop = getSafeAreaInset("top");
+  const safeBottom = getSafeAreaInset("bottom");
+  const availableHeight = Math.max(320, height - safeTop - safeBottom);
+  // Keep the parchment comfortably inside the phone viewport in portrait and landscape.
+  // Its .62 aspect ratio means width must be constrained by both viewport axes.
+  const letterWidth = Math.max(250, Math.min(width * .86, availableHeight * .47, 520));
+  const letterHeight = letterWidth / .62;
+
+  letter.style.left = `${offsetLeft + width / 2}px`;
+  letter.style.top = `${offsetTop + safeTop + availableHeight / 2}px`;
+  letter.style.width = `${letterWidth}px`;
+  letter.style.height = `${letterHeight}px`;
+  letter.style.transform = "translate(-50%, -50%)";
+}
+
 function waitForAnimation(milliseconds) {
   return new Promise((resolve) => window.setTimeout(resolve, reducedMotion.matches ? 80 : milliseconds));
 }
@@ -303,8 +338,9 @@ function wrapTitleGlyphs() {
 
 function createDissolveParticles(canvas, titleBounds, envelopeBounds, heartBounds) {
   const context = canvas.getContext("2d", { alpha: true });
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const initialViewport = getViewportMetrics();
+  let width = initialViewport.width;
+  let height = initialViewport.height;
   const random = Math.random;
   const paperColors = ["#f9f7ef", "#ece8dc", "#ded6c4", "#c9c0af", "#b8ad9a"];
   const inkColors = ["#efd29c", "#cfaa71", "#8e704e", "#674c37"];
@@ -314,10 +350,10 @@ function createDissolveParticles(canvas, titleBounds, envelopeBounds, heartBound
   const cores = navigator.hardwareConcurrency || 8;
   const memory = navigator.deviceMemory || 8;
   const deviceScale = cores <= 2 || memory <= 2 ? 0.68 : cores <= 4 || memory <= 4 ? 0.84 : 1;
-  const pixelRatio = Math.min(
+  let pixelRatio = Math.min(
     window.devicePixelRatio || 1,
-    mobile ? 1.25 : 1.5,
-    Math.sqrt(2400000 / (width * height)),
+    mobile ? 1.15 : 1.5,
+    Math.sqrt(1800000 / (width * height)),
   );
   const paperCount = Math.round((mobile ? 190 : 285) * deviceScale);
   const inkCount = Math.round((mobile ? 72 : 110) * deviceScale);
@@ -328,6 +364,33 @@ function createDissolveParticles(canvas, titleBounds, envelopeBounds, heartBound
   canvas.width = Math.round(width * pixelRatio);
   canvas.height = Math.round(height * pixelRatio);
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+  function resizeCanvas() {
+    const nextViewport = getViewportMetrics();
+    if (nextViewport.width === width && nextViewport.height === height) {
+      return;
+    }
+
+    const scaleX = nextViewport.width / width;
+    const scaleY = nextViewport.height / height;
+    particles.forEach((particle) => {
+      particle.x *= scaleX;
+      particle.y *= scaleY;
+      particle.vx *= scaleX;
+      particle.vy *= scaleY;
+      particle.sway *= scaleX;
+    });
+    width = nextViewport.width;
+    height = nextViewport.height;
+    pixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      width < 700 ? 1.15 : 1.5,
+      Math.sqrt(1800000 / (width * height)),
+    );
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  }
 
   function addParticle(bounds, material) {
     const isInk = material === "ink";
@@ -390,6 +453,8 @@ function createDissolveParticles(canvas, titleBounds, envelopeBounds, heartBound
     addParticle(heartBounds, "heart");
   }
 
+  window.addEventListener("resize", resizeCanvas, { passive: true });
+  window.visualViewport?.addEventListener("resize", resizeCanvas, { passive: true });
   const startTime = performance.now();
 
   return new Promise((resolve) => {
@@ -452,6 +517,8 @@ function createDissolveParticles(canvas, titleBounds, envelopeBounds, heartBound
       }
 
       canvas.remove();
+      window.removeEventListener("resize", resizeCanvas);
+      window.visualViewport?.removeEventListener("resize", resizeCanvas);
       resolve();
     }
 
@@ -600,6 +667,8 @@ async function burnLetter() {
     requestAnimationFrame(() => closeButton.classList.add("is-visible"));
   } catch (error) {
     letter.classList.remove("is-burning");
+    letter.style.clipPath = "";
+    letter.style.webkitClipPath = "";
     continueButton.disabled = false;
     continueButton.classList.add("is-available");
     setState(states.LETTER_ONLY);
@@ -613,7 +682,7 @@ async function runBurnSequence() {
   const canvas = document.createElement("canvas");
   canvas.className = "letter-burn-canvas";
   canvas.setAttribute("aria-hidden", "true");
-  scene.append(canvas);
+  document.body.append(canvas);
 
   const context = canvas.getContext("2d", { alpha: true });
   if (!context) {
@@ -621,13 +690,15 @@ async function runBurnSequence() {
     throw new Error("El navegador no pudo crear el contexto Canvas 2D.");
   }
 
-  let width = window.innerWidth;
-  let height = window.innerHeight;
+  const initialViewport = getViewportMetrics();
+  let width = initialViewport.width;
+  let height = initialViewport.height;
   let bounds = letter.getBoundingClientRect();
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.25 : 1.5, Math.sqrt(2400000 / (width * height)));
-  const burnDuration = 9.1;
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.15 : 1.5, Math.sqrt(1800000 / (width * height)));
+  const burnDuration = reducedMotion.matches ? 5.2 : 7.4;
   const gatherStart = burnDuration;
-  const endTime = burnDuration + 5.2;
+  const ashDuration = reducedMotion.matches ? 2 : 4.4;
+  const endTime = burnDuration + ashDuration;
   const random = Math.random;
   const flameSprites = createFlameSprites();
   const embers = createBurnPool(128);
@@ -635,15 +706,15 @@ async function runBurnSequence() {
   const flameLanes = [0.99, ...Array.from({ length: 18 }, () => random())]
     .sort((first, second) => second - first);
   const flameShapes = Array.from({ length: flameLanes.length }, () => ({
-    height: 24 + random() * 27,
-    width: 12 + random() * 10,
+    heightScale: .055 + random() * .035,
+    widthScale: .035 + random() * .02,
     phase: random() * Math.PI * 2,
     sprite: Math.floor(random() * 9),
   }));
   const sideFlameOffsets = Array.from({ length: 5 }, () => random() * .09)
     .sort((first, second) => first - second);
   const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  let maxAsh = width < 700 ? (lowPower ? 1900 : 3000) : (lowPower ? 2400 : 3600);
+  let maxAsh = lowPower ? 1400 : 2000;
   let ashParticles = [];
   let ashReady = false;
   let emberCursor = 0;
@@ -652,6 +723,7 @@ async function runBurnSequence() {
   let smokeAccumulator = 0;
   let lastFrame = performance.now();
   let animationFrame = 0;
+  let burnCompleted = false;
   const startTime = lastFrame;
   const resizeObserver = new ResizeObserver(() => {
     bounds = letter.getBoundingClientRect();
@@ -663,8 +735,10 @@ async function runBurnSequence() {
       sourceY: previous ? previous.sourceY * scaleY : bounds.top + random() * bounds.height,
       targetX: target.x,
       targetY: target.y,
-      delay: previous ? previous.delay : random() * 1.45,
-      travel: previous ? previous.travel : 2.35 + random() * 1.25,
+      delay: previous ? previous.delay : random() * (reducedMotion.matches ? .35 : 1.45),
+      travel: previous
+        ? previous.travel
+        : (reducedMotion.matches ? 1.1 + random() * .55 : 2.35 + random() * 1.25),
       arcX: (random() - .5) * Math.min(48, width * .1),
       arcY: -14 - random() * Math.min(68, height * .11),
       phase: random() * Math.PI * 2,
@@ -675,8 +749,9 @@ async function runBurnSequence() {
   }
 
   function resizeCanvas() {
-    const nextWidth = window.innerWidth;
-    const nextHeight = window.innerHeight;
+    const nextViewport = getViewportMetrics();
+    const nextWidth = nextViewport.width;
+    const nextHeight = nextViewport.height;
     if (nextWidth === width && nextHeight === height) {
       return;
     }
@@ -697,8 +772,8 @@ async function runBurnSequence() {
     width = nextWidth;
     height = nextHeight;
     bounds = letter.getBoundingClientRect();
-    maxAsh = width < 700 ? (lowPower ? 1900 : 3000) : (lowPower ? 2400 : 3600);
-    pixelRatio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.25 : 1.5, Math.sqrt(2400000 / (width * height)));
+    maxAsh = lowPower ? 1400 : 2000;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.15 : 1.5, Math.sqrt(1800000 / (width * height)));
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -707,6 +782,11 @@ async function runBurnSequence() {
       const previous = ashParticles;
       ashParticles = createAshTargets(width, height, maxAsh)
         .map((target, index) => createAshParticle(target, previous[index], scaleX, scaleY));
+      if (burnCompleted) {
+        context.clearRect(0, 0, width, height);
+        drawAsh(endTime);
+        closeButton.style.top = `${getCloseButtonTop()}px`;
+      }
     }
   }
 
@@ -715,6 +795,7 @@ async function runBurnSequence() {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   resizeObserver.observe(letter);
   window.addEventListener("resize", resizeCanvas, { passive: true });
+  window.visualViewport?.addEventListener("resize", resizeCanvas, { passive: true });
 
   ashParticles = createAshTargets(width, height, maxAsh)
     .map((target) => createAshParticle(target));
@@ -725,31 +806,41 @@ async function runBurnSequence() {
   }
 
   function frontAt(position, progress) {
+    if (progress <= 0) {
+      return 1;
+    }
+    if (progress >= 1) {
+      return 0;
+    }
+
     const x = clamp(position);
-    const start = Math.pow(1 - x, 1.35) * .13
-      + (Math.sin(x * 16.7 + 1.4) * .5 + .5) * .035 * (1 - Math.pow(x, 8));
+    const start = Math.pow(1 - x, 1.35) * .1
+      + (Math.sin(x * 16.7 + 1.4) * .5 + .5) * .018 * (1 - Math.pow(x, 8));
     const local = clamp((progress - start) / (1 - start));
     const eased = local * local * (3 - 2 * local);
     const edgeActivity = Math.sin(Math.PI * local);
+    // Fine, irregular char edge: organic but never so jagged that it looks polygonal.
     const irregularity = (
-      Math.sin(x * 23 + 1.7) * .025
-      + Math.sin(x * 51 - .8) * .014
-      + Math.sin(x * 11 + 2.4) * .018
-      + Math.sin(x * 31 + progress * 15) * .012
-      + Math.sin(x * 67 - progress * 10) * .008
+      Math.sin(x * 15 + 1.7) * .006
+      + Math.sin(x * 31 - .8) * .004
+      + Math.sin(x * 8 + 2.4) * .0045
+      + Math.sin(x * 19 + progress * 12) * .003
+      + Math.sin(x * 37 - progress * 8) * .002
     ) * edgeActivity;
-    const tongues = Math.pow(Math.max(0, Math.sin(x * 34 + progress * 9.5)), 7) * .035 * edgeActivity;
+    const tongues = Math.pow(Math.max(0, Math.sin(x * 26 + progress * 9.5)), 7) * .012 * edgeActivity;
     return clamp(1 - eased + irregularity - tongues, .002, 1);
   }
 
   function updatePaperMask(progress) {
     const points = ["0% 0%", "100% 0%"];
     points.push(`100% ${frontAt(1, progress) * 100}%`);
-    for (let index = 27; index >= 0; index -= 1) {
-      const x = index / 27;
+    for (let index = 96; index >= 0; index -= 1) {
+      const x = index / 96;
       points.push(`${x * 100}% ${frontAt(x, progress) * 100}%`);
     }
-    letter.style.clipPath = `polygon(${points.join(",")})`;
+    const mask = `polygon(${points.join(",")})`;
+    letter.style.clipPath = mask;
+    letter.style.webkitClipPath = mask;
   }
 
   function spawn(pool, cursor, x, y, isSmoke) {
@@ -865,15 +956,33 @@ async function runBurnSequence() {
     }
   }
 
+  function getCloseButtonTop() {
+    const messageBottom = ashParticles.reduce(
+      (bottom, particle) => Math.max(bottom, particle.targetY),
+      height / 2,
+    );
+    const minimumTop = getSafeAreaInset("top") + 12;
+    const maximumTop = height - getSafeAreaInset("bottom") - 64;
+    return Math.max(minimumTop, Math.min(maximumTop, messageBottom + 24));
+  }
+
   function drawBurnFront(progress, elapsed) {
     context.save();
+    context.beginPath();
+    context.rect(
+      bounds.left + 1,
+      bounds.top + 1,
+      Math.max(0, bounds.width - 2),
+      Math.max(0, bounds.height - 2),
+    );
+    context.clip();
     context.globalAlpha = 1;
     context.globalCompositeOperation = "screen";
     for (let index = 0; index < 8; index += 1) {
       const position = 1 - index / 7 * progress;
       const x = bounds.left + bounds.width * position;
-      const y = bounds.top + bounds.height * frontAt(position, progress) - 13;
-      const radius = 27 + Math.sin(elapsed * 4.2 + index) * 7;
+      const y = bounds.top + bounds.height * frontAt(position, progress) - bounds.height * .01;
+      const radius = bounds.height * (.035 + Math.sin(elapsed * 4.2 + index) * .009);
       const glow = context.createRadialGradient(x, y, 0, x, y, radius);
       glow.addColorStop(0, "rgba(255, 205, 103, .2)");
       glow.addColorStop(.38, "rgba(255, 105, 28, .12)");
@@ -885,8 +994,8 @@ async function runBurnSequence() {
     context.globalCompositeOperation = "source-over";
     const traceFront = (inset = 0) => {
       context.beginPath();
-      for (let index = 0; index <= 27; index += 1) {
-        const position = index / 27;
+      for (let index = 0; index <= 96; index += 1) {
+        const position = index / 96;
         const x = bounds.left + bounds.width * position;
         const y = bounds.top + bounds.height * frontAt(position, progress) - inset;
         if (index === 0) {
@@ -898,50 +1007,53 @@ async function runBurnSequence() {
     };
     context.lineJoin = "round";
     context.lineCap = "round";
-    traceFront(8);
-    context.shadowColor = "rgba(70, 30, 18, .4)";
-    context.shadowBlur = 12;
-    context.strokeStyle = "rgba(78, 40, 25, .22)";
-    context.lineWidth = 17;
-    context.stroke();
     traceFront();
-    context.shadowColor = "rgba(255, 67, 16, .62)";
-    context.shadowBlur = 15;
-    context.strokeStyle = "rgba(70, 27, 16, .42)";
-    context.lineWidth = 13;
+    context.shadowColor = "rgba(255, 91, 24, .45)";
+    context.shadowBlur = bounds.height * .018;
+    context.strokeStyle = "rgba(72, 36, 24, .58)";
+    context.lineWidth = bounds.height * .012;
     context.stroke();
     context.shadowBlur = 0;
-    context.strokeStyle = "rgba(28, 17, 15, .84)";
-    context.lineWidth = 7.5;
-    context.stroke();
-    context.strokeStyle = "rgba(124, 39, 19, .94)";
-    context.lineWidth = 4.5;
+    context.strokeStyle = "rgba(124, 52, 27, .88)";
+    context.lineWidth = bounds.height * .007;
     context.stroke();
     context.strokeStyle = "rgba(244, 91, 24, .96)";
-    context.lineWidth = 2.3;
+    context.lineWidth = bounds.height * .004;
     context.stroke();
     context.globalAlpha = .68 + Math.sin(elapsed * 17) * .16;
     context.strokeStyle = "rgba(255, 218, 126, .92)";
-    context.lineWidth = .85;
+    context.lineWidth = Math.max(.7, bounds.height * .0014);
     context.stroke();
     context.restore();
   }
 
   function drawFlames(progress, elapsed) {
+    context.save();
+    context.beginPath();
+    context.rect(
+      bounds.left + 1,
+      bounds.top + 1,
+      Math.max(0, bounds.width - 2),
+      Math.max(0, bounds.height - 2),
+    );
+    context.clip();
     const count = Math.min(flameLanes.length, 1 + Math.floor(progress * (flameLanes.length - 1)));
     for (let index = 0; index < count; index += 1) {
       const position = flameLanes[index];
       const shape = flameShapes[index];
       const x = bounds.left + bounds.width * position;
       const y = bounds.top + bounds.height * frontAt(position, progress);
-      const flicker = 1 + Math.sin(elapsed * 13 + shape.phase) * .12
-        + Math.sin(elapsed * 8.1 + shape.phase * 1.7) * .08;
-      const flameHeight = (shape.height + progress * 17) * flicker;
-      const flameWidth = shape.width * flicker;
+      const flicker = reducedMotion.matches
+        ? 1
+        : 1 + Math.sin(elapsed * 13 + shape.phase) * .12
+          + Math.sin(elapsed * 8.1 + shape.phase * 1.7) * .08;
+      const flameHeight = bounds.height * (shape.heightScale + progress * .025) * flicker;
+      const flameWidth = bounds.width * shape.widthScale * flicker;
       const sprite = flameSprites[shape.sprite];
-      const sway = Math.sin(elapsed * 3.8 + shape.phase) * flameWidth * .16
-        + Math.sin(elapsed * 8.6 + shape.phase * 1.4) * flameWidth * .07;
-      const lift = Math.sin(elapsed * 11.2 + shape.phase) * 2.8;
+      const sway = reducedMotion.matches ? 0
+        : Math.sin(elapsed * 3.8 + shape.phase) * flameWidth * .16
+          + Math.sin(elapsed * 8.6 + shape.phase * 1.4) * flameWidth * .07;
+      const lift = reducedMotion.matches ? 0 : Math.sin(elapsed * 11.2 + shape.phase) * bounds.height * .006;
       context.globalAlpha = clamp(.68 + Math.sin(elapsed * 10 + index) * .21, .3, .94);
       context.drawImage(sprite, x + sway - flameWidth / 2, y + lift - flameHeight, flameWidth, flameHeight);
     }
@@ -951,16 +1063,18 @@ async function runBurnSequence() {
       for (let index = 0; index < sideCount; index += 1) {
         const leftY = frontAt(0, progress) + sideFlameOffsets[index];
         const rightY = frontAt(1, progress) + sideFlameOffsets[index];
-        const leftHeight = 25 + Math.sin(elapsed * 12 + index * 2) * 9;
-        const rightHeight = 25 + Math.sin(elapsed * 11.3 + index * 2.4) * 9;
+        const leftHeight = bounds.height * (.05 + Math.sin(elapsed * 12 + index * 2) * .012);
+        const rightHeight = bounds.height * (.05 + Math.sin(elapsed * 11.3 + index * 2.4) * .012);
         const sprite = flameSprites[(index + 3) % flameSprites.length];
-        const sway = Math.sin(elapsed * 5 + index) * 3.5;
+        const flameWidth = bounds.width * .035;
+        const sway = Math.sin(elapsed * 5 + index) * flameWidth * .2;
         context.globalAlpha = .48 + Math.sin(elapsed * 9 + index) * .2;
-        context.drawImage(sprite, bounds.left - 4 + sway, bounds.top + bounds.height * leftY - leftHeight, 16, leftHeight);
-        context.drawImage(sprite, bounds.right - 12 - sway, bounds.top + bounds.height * rightY - rightHeight, 16, rightHeight);
+        context.drawImage(sprite, bounds.left + sway, bounds.top + bounds.height * leftY - leftHeight, flameWidth, leftHeight);
+        context.drawImage(sprite, bounds.right - flameWidth - sway, bounds.top + bounds.height * rightY - rightHeight, flameWidth, rightHeight);
       }
     }
     context.globalAlpha = 1;
+    context.restore();
   }
 
   function drawFrame(now) {
@@ -1008,7 +1122,9 @@ async function runBurnSequence() {
     updatePaperMask(1);
     letter.remove();
     resizeObserver.disconnect();
-    window.removeEventListener("resize", resizeCanvas);
+    window.removeEventListener("resize", fitIsolatedLetter);
+    window.visualViewport?.removeEventListener("resize", fitIsolatedLetter);
+    burnCompleted = true;
     context.globalAlpha = 1;
     animationFrame = 0;
   }
@@ -1016,11 +1132,7 @@ async function runBurnSequence() {
   const buttonTop = await new Promise((resolve) => {
     const finish = () => {
       if (animationFrame === 0 && !letter.isConnected) {
-        const messageBottom = ashParticles.reduce(
-          (bottom, particle) => Math.max(bottom, particle.targetY),
-          height / 2,
-        );
-        resolve(Math.max(12, Math.min(height - 64, messageBottom + 24)));
+        resolve(getCloseButtonTop());
         return;
       }
       requestAnimationFrame(finish);
@@ -1036,14 +1148,11 @@ async function centerLetter() {
   letter.getAnimations().forEach((animation) => animation.cancel());
   envelope.classList.remove("is-letter-rising", "is-letter-settling");
   letter.classList.add("is-isolated");
-  scene.append(letter);
+  document.body.append(letter);
 
-  letter.style.left = "50%";
-  letter.style.top = "50%";
-  letter.style.width = "min(86vw, 560px)";
-  letter.style.height = "min(82svh, 780px)";
   letter.style.transformOrigin = "center center";
   letter.style.transition = "none";
+  fitIsolatedLetter();
   letter.style.transform = "translate(-50%, -50%)";
   const targetBounds = letter.getBoundingClientRect();
   const offsetX = bounds.left + bounds.width / 2 - (targetBounds.left + targetBounds.width / 2);
@@ -1065,19 +1174,21 @@ async function centerLetter() {
       };
       letter.addEventListener("transitionend", onTransitionEnd);
     }),
-    pause(reducedMotion.matches ? 80 : 1000),
+    pause(reducedMotion.matches ? 80 : 700),
   ]);
 }
 
 async function dissolveScene() {
   setState(states.DISSOLVE);
   await centerLetter();
+  window.addEventListener("resize", fitIsolatedLetter, { passive: true });
+  window.visualViewport?.addEventListener("resize", fitIsolatedLetter, { passive: true });
 
   wrapTitleGlyphs();
   const canvas = document.createElement("canvas");
   canvas.className = "scene__dissolve-canvas";
   canvas.setAttribute("aria-hidden", "true");
-  scene.append(canvas);
+  document.body.append(canvas);
 
   const titleBounds = title.getBoundingClientRect();
   const envelopeBounds = envelope.getBoundingClientRect();
